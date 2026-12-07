@@ -285,8 +285,11 @@ fn reciprocal_money_ratios_cancel_before_the_product_can_overflow() {
 #[test]
 fn subscription_allocation_reuses_a_shared_denominator() {
     let share = NanoRatio::new(1, i128::from(MINUTES_PER_MONTH)).unwrap();
-    let shares = ["a", "b", "c", "d", "e"].map(|account| (account.into(), share));
-    assert_eq!(allocate_subscription(&shares, 0), Ok(vec![0; 5]));
+    // Nine equal denominators: if the code multiplies all of them (43,200^9),
+    // the result is more than i128::MAX. Eight are not sufficient for this.
+    let shares =
+        ["a", "b", "c", "d", "e", "f", "g", "h", "i"].map(|account| (account.into(), share));
+    assert_eq!(allocate_subscription(&shares, 0), Ok(vec![0; 9]));
 }
 
 #[test]
